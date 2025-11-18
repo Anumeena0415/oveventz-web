@@ -4,7 +4,11 @@ import { useNavigate } from "react-router-dom";
 
 const Card = ({ image, title, description, price, rating , _id,category , deleteTrue} ) => {
   const navigate = useNavigate();
-  const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
+  const BASE_URL = 
+    import.meta.env.VITE_BACKEND_URL || 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? "http://localhost:3000" 
+      : "https://ovevents.onrender.com");
   
   const handleBookNow = () =>{
     navigate('/event-planning');

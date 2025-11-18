@@ -3,6 +3,7 @@ import { Upload, X, CheckCircle, AlertTriangle, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { ButtonLoading } from '../components/Loading';
 
 // Custom Modal Component to replace alert()
 const AlertModal = ({ message, type, onClose }) => {
@@ -386,12 +387,12 @@ const AddBlog = () => {
                         <button
                             onClick={() => handleSubmit(data)}
                             disabled={uploading || !formData.title?.trim() || !formData.para?.trim() || !hasImage}
-                            className={`w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-[1.01] active:scale-95 shadow-lg shadow-green-200 ${
+                            className={`w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-[1.01] active:scale-95 shadow-lg shadow-green-200 flex items-center justify-center ${
                                 uploading || !formData.title?.trim() || !formData.para?.trim() || !hasImage
                                     ? 'opacity-50 cursor-not-allowed' : ''
                             }`}
                         >
-                            {uploading ? 'Uploading...' : (isEditMode ? "Update Blog" : "Publish Blog Post")}
+                            {uploading ? <ButtonLoading /> : (isEditMode ? "Update Blog" : "Publish Blog Post")}
                         </button>
                     </div>
 

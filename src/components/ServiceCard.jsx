@@ -114,7 +114,10 @@ function ServiceCard({ image, title, subtitle, desc, deleteButton, _id, onEdit, 
  
   // ✅ Automatically detect whether app is running locally or deployed 
   const BASE_URL = 
-    import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com"; 
+    import.meta.env.VITE_BACKEND_URL || 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? "http://localhost:3000" 
+      : "https://ovevents.onrender.com"); 
 
   // ✅ Handle different image URL formats
   const getImageUrl = () => {

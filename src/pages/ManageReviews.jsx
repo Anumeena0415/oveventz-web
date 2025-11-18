@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { Plus, Edit, Trash2, X, Save, Star, Upload } from "lucide-react";
+import { Loading, ButtonLoading } from "../components/Loading";
 
 const ManageReviews = () => {
   const [reviews, setReviews] = useState([]);
@@ -11,6 +12,7 @@ const ManageReviews = () => {
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     role: "",
@@ -79,6 +81,7 @@ const ManageReviews = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (uploading) return; // Prevent double submission
     try {
       setUploading(true);
       const token = localStorage.getItem("authToken");
@@ -178,6 +181,7 @@ const ManageReviews = () => {
     }
 
     try {
+      setDeletingId(id);
       const token = localStorage.getItem("authToken");
       const response = await axios.delete(`${BASE_URL}/api/admin/reviews/${id}`, {
         headers: {
@@ -187,11 +191,13 @@ const ManageReviews = () => {
 
       if (response.data.success) {
         toast.success("Review deleted successfully");
-        fetchReviews();
+        await fetchReviews();
       }
     } catch (error) {
       console.error("Error deleting review:", error);
       toast.error("Failed to delete review");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -220,11 +226,7 @@ const ManageReviews = () => {
   const isUrlInputDisabled = !!imageFile;
 
   if (loading) {
-    return (
-      <div className="p-6">
-        <p className="text-gray-600">Loading reviews...</p>
-      </div>
-    );
+    return <Loading message="Loading reviews..." />;
   }
 
   return (
@@ -264,15 +266,17 @@ const ManageReviews = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleEdit(review)}
-                    className="p-2 text-blue-600 hover:bg-blue-50 rounded"
+                    disabled={deletingId === review._id || deletingId !== null}
+                    className="p-2 text-blue-600 hover:bg-blue-50 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <Edit size={18} />
                   </button>
                   <button
                     onClick={() => handleDelete(review._id)}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded"
+                    disabled={deletingId === review._id || deletingId !== null}
+                    className="p-2 text-red-600 hover:bg-red-50 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1"
                   >
-                    <Trash2 size={18} />
+                    {deletingId === review._id ? <ButtonLoading size="sm" /> : <Trash2 size={18} />}
                   </button>
                 </div>
               </div>
@@ -309,8 +313,8 @@ const ManageReviews = () => {
 
       {/* Modal for Add/Edit Review */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0)' }}>
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200">
             <div className="flex justify-between items-center p-6 border-b">
               <h2 className="text-2xl font-bold">
                 {editingReview ? "Edit Review" : "Add New Review"}
@@ -486,14 +490,18 @@ const ManageReviews = () => {
                 <button
                   type="submit"
                   disabled={uploading || !hasImage}
-                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg ${
+                  className={`flex-1 flex items-center justify-center px-4 py-2 rounded-lg ${
                     uploading || !hasImage
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-[#E69B83] hover:bg-[#f48965]"
                   } text-white`}
                 >
-                  <Save size={20} />
-                  {uploading ? "Uploading..." : editingReview ? "Update Review" : "Create Review"}
+                  {uploading ? <ButtonLoading /> : (
+                    <>
+                      <Save size={20} />
+                      <span className="ml-2">{editingReview ? "Update Review" : "Create Review"}</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"

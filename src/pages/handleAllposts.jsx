@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import ServiceCard from "../components/ServiceCard";
 import { useNavigate } from "react-router-dom";
+import { Loading } from "../components/Loading";
 
 const handleAllposts = () => {
   const [services, setServices] = useState([]); // state to hold data
@@ -42,7 +43,7 @@ const handleAllposts = () => {
   }, []);
 
   if (loading) {
-    return <p className="text-center py-10 text-gray-500">Loading services...</p>;
+    return <Loading message="Loading posts..." />;
   }
 
   return (

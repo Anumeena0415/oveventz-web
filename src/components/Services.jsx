@@ -9,7 +9,11 @@ const Services = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
+        const BASE_URL = 
+          import.meta.env.VITE_BACKEND_URL || 
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+            ? "http://localhost:3000" 
+            : "https://ovevents.onrender.com");
         const res = await axios.get(`${BASE_URL}/api/eventplan/homeScreen`);
         console.log("Fetched data:", res.data.data);
         setServices(res.data.data); 

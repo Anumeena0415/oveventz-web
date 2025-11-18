@@ -2,32 +2,54 @@ import React, { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { Loading, ButtonLoading } from '../components/Loading';
 
 
 const ManageBlogs = () => {
     const navigate = useNavigate();
+    const [service, setService] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [deletingId, setDeletingId] = useState(null);
+    const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
+    
     useEffect(() => {
         getdata();
     }, [])
 
-    const [service, setService] = useState([]);
-    const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
     const getdata = async () => {
-        await axios.get(`${BASE_URL}/blog`)
-            .then((res) => {
-                setService(res.data)
-            })
+        try {
+            setLoading(true);
+            const res = await axios.get(`${BASE_URL}/blog`);
+            setService(res.data);
+        } catch (error) {
+            console.error("Error fetching blogs:", error);
+        } finally {
+            setLoading(false);
+        }
     }
 
     const deleteBlog = async (id) => {
-        await axios.delete(`${BASE_URL}/blog/delete/${id}`)
-        getdata()
+        if (!window.confirm("Are you sure you want to delete this blog?")) {
+            return;
+        }
+        try {
+            setDeletingId(id);
+            await axios.delete(`${BASE_URL}/blog/delete/${id}`);
+            await getdata();
+        } catch (error) {
+            console.error("Error deleting blog:", error);
+            alert("Failed to delete blog");
+        } finally {
+            setDeletingId(null);
+        }
     }
 
-    const editBlog = async (ele) => {
-        console.log(ele);
-        navigate("/add-blog",{ state:{data:ele}})
-        
+    const editBlog = (ele) => {
+        navigate("/add-blog", { state: { data: ele } });
+    }
+
+    if (loading) {
+        return <Loading message="Loading blogs..." />;
     }
 
     return (
@@ -41,16 +63,31 @@ const ManageBlogs = () => {
             <h2 className='text-xl font-bold'>All Blogs</h2>
 
             <div className='cards mt-10 flex flex-wrap gap-5'>
-                {service.map((ele, ind) => (<div key={ind} className="card relative w-90 min-h-30 bg-zinc-200 rounded-md p-5 shadow-xl">
-                    <h3 className="text-lg sm:text-xl font-bold pb-4  text-wrap">{ele.title}</h3>
-                    <div className="flex absolute gap-5 bottom-3">
-                        <button onClick={() => editBlog(ele)} className='bg-green-500 px-3 py-2 rounded-md text-white hover:font-bold'>Update</button>
-                        <button onClick={() => deleteBlog(ele._id)} className='bg-red-500 px-3 py-2 rounded-md text-white hover:font-bold'>Delete</button>
-                    </div>
-                </div>
-                )
+                {service.length === 0 ? (
+                    <p className="text-gray-500 text-center w-full py-8">No blogs found. Create your first blog!</p>
+                ) : (
+                    service.map((ele, ind) => (
+                        <div key={ele._id || ind} className="card relative w-90 min-h-30 bg-zinc-200 rounded-md p-5 shadow-xl">
+                            <h3 className="text-lg sm:text-xl font-bold pb-4 text-wrap">{ele.title}</h3>
+                            <div className="flex absolute gap-5 bottom-3">
+                                <button 
+                                    onClick={() => editBlog(ele)} 
+                                    disabled={deletingId === ele._id}
+                                    className='bg-green-500 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-md text-white font-medium transition-colors flex items-center gap-2'
+                                >
+                                    Update
+                                </button>
+                                <button 
+                                    onClick={() => deleteBlog(ele._id)} 
+                                    disabled={deletingId === ele._id || deletingId !== null}
+                                    className='bg-red-500 hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-md text-white font-medium transition-colors flex items-center justify-center'
+                                >
+                                    {deletingId === ele._id ? <ButtonLoading size="sm" /> : 'Delete'}
+                                </button>
+                            </div>
+                        </div>
+                    ))
                 )}
-
             </div>
         </div>
     )

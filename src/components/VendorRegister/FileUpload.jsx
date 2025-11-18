@@ -15,6 +15,7 @@ const FileUpload = ({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
 
 
   const handleFileChange = async (e) => {
@@ -125,6 +126,44 @@ const FileUpload = ({
     return "📁";
   };
 
+  const isVideoUpload = label.toLowerCase().includes("video");
+
+  const handleYoutubeUrlAdd = () => {
+    if (!youtubeUrl.trim()) {
+      toast.error("Please enter a YouTube URL");
+      return;
+    }
+
+    // Validate YouTube URL
+    const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+/;
+    if (!youtubeRegex.test(youtubeUrl.trim())) {
+      toast.error("Please enter a valid YouTube URL");
+      return;
+    }
+
+    const maxCount = isVideoUpload ? 2 : 5;
+    if (uploadedUrls.length >= maxCount) {
+      toast.error(`You can add a maximum of ${maxCount} ${isVideoUpload ? "videos" : "images"}`);
+      return;
+    }
+
+    const newUrls = [...uploadedUrls, youtubeUrl.trim()];
+    setUploadedUrls(newUrls);
+    if (onFileSelect) {
+      onFileSelect(newUrls, files);
+    }
+    setYoutubeUrl("");
+    toast.success("YouTube URL added successfully");
+  };
+
+  const handleRemoveUrl = (indexToRemove) => {
+    const updatedUrls = uploadedUrls.filter((_, index) => index !== indexToRemove);
+    setUploadedUrls(updatedUrls);
+    if (onFileSelect) {
+      onFileSelect(updatedUrls.length > 0 ? updatedUrls : null, files);
+    }
+  };
+
   return (
     <div className="outline-2 outline-[#E69B83] border border-gray-200 rounded-lg p-3 mb-6 bg-white w-full">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
@@ -175,6 +214,34 @@ const FileUpload = ({
         />
       </label>
 
+      {/* YouTube URL Input for Videos */}
+      {isVideoUpload && (
+        <div className="mt-4 mb-4">
+          <div className="form-group">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Add YouTube URL (Optional)
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="flex-1 px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E69B83] focus:border-transparent text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleYoutubeUrlAdd}
+                disabled={uploading || !youtubeUrl.trim()}
+                className="px-4 py-2 bg-[#E69B83] text-white rounded-lg hover:bg-[#c16a4d] disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium transition"
+              >
+                Add URL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {files.length > 0 && (
         <div className="mt-3">
           <h4 className="font-medium text-sm text-gray-700 mb-2">Selected Files:</h4>
@@ -193,6 +260,41 @@ const FileUpload = ({
                 </div>
                 <button
                   onClick={() => handleRemoveFile(idx)}
+                  className="text-red-500 hover:text-red-700 text-xs px-2 py-1 mt-2 sm:mt-0 rounded hover:bg-red-50"
+                  disabled={uploading}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {uploadedUrls.length > 0 && (
+        <div className="mt-3">
+          <h4 className="font-medium text-sm text-gray-700 mb-2">
+            {isVideoUpload ? "Video URLs:" : "Image URLs:"}
+          </h4>
+          <ul className="space-y-2">
+            {uploadedUrls.map((url, idx) => (
+              <li
+                key={idx}
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-2 bg-gray-50 rounded-lg text-sm"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">🔗</span>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline break-all"
+                  >
+                    {url}
+                  </a>
+                </div>
+                <button
+                  onClick={() => handleRemoveUrl(idx)}
                   className="text-red-500 hover:text-red-700 text-xs px-2 py-1 mt-2 sm:mt-0 rounded hover:bg-red-50"
                   disabled={uploading}
                 >

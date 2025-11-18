@@ -8,6 +8,7 @@ function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userId, setUserId] = useState(null);
+  const [userRole, setUserRole] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -18,12 +19,14 @@ function Navbar() {
     if (token && user) {
       const parsedUser = JSON.parse(user);
       setUserId(parsedUser.id);
+      setUserRole(parsedUser.role);
       setIsLoggedIn(true);
     } else {
       setIsLoggedIn(false);
       setUserId(null);
+      setUserRole(null);
     }
-  }, []);
+  }, [location]);
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -86,18 +89,28 @@ function Navbar() {
               Blog
             </Link>
 
-            <Link onClick={()=>window.scrollTo({ top: 0, behavior: "smooth" })}
-              to={isLoggedIn && userId ? `/${userId}/vendor-dashboard` : "/vendor-auth"}
-              className={`hover-global hover:text-shadow hover:scale-110 transition-all ease-linear text-sm lg:text-lg
-                ${(location.pathname === "/vendor-auth" || location.pathname === `/${userId}/vendor-dashboard`) ? "border-b-2 border-[#E69B83]" : ""}`}
-            >
-              Vendor Portal
-            </Link>
+            {userRole === "customer" ? (
+              <Link onClick={()=>window.scrollTo({ top: 0, behavior: "smooth" })}
+                to="/customer-dashboard"
+                className={`hover-global hover:text-shadow hover:scale-110 transition-all ease-linear text-sm lg:text-lg
+                  ${location.pathname === "/customer-dashboard" || location.pathname === "/customer" ? "border-b-2 border-[#E69B83]" : ""}`}
+              >
+                Customer Portal
+              </Link>
+            ) : (
+              <Link onClick={()=>window.scrollTo({ top: 0, behavior: "smooth" })}
+                to={isLoggedIn && userId ? `/${userId}/vendor-dashboard` : "/vendor-auth"}
+                className={`hover-global hover:text-shadow hover:scale-110 transition-all ease-linear text-sm lg:text-lg
+                  ${(location.pathname === "/vendor-auth" || location.pathname === `/${userId}/vendor-dashboard`) ? "border-b-2 border-[#E69B83]" : ""}`}
+              >
+                Vendor Portal
+              </Link>
+            )}
           </div>
 
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center gap-3">
-            {isLoggedIn && userId && (
+            {isLoggedIn && userId && userRole !== "customer" && (
               <Link onClick={()=>window.scrollTo({ top: 0, behavior: "smooth" })}
                 to={`/vendor/${userId}/profile`}
                 className="px-3 lg:px-4 py-1 lg:py-2 text-sm lg:text-base border border-[#E69B83] text-[#E69B83] rounded-lg hover:bg-[#E69B83] hover:text-white transition-all hover:shadow-lg hover:shadow-[#E69B83] ease-linear"
@@ -162,15 +175,25 @@ function Navbar() {
                 Blog
               </Link>
 
-              <Link
-                to={isLoggedIn && userId ? `/${userId}/vendor-dashboard` : "/vendor-auth"}
-                className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-[#E69B83] hover:bg-gray-50 rounded-md transition-colors duration-200"
-                onClick={() => {setIsMenuOpen(false);window.scrollTo({ top: 0, behavior: "smooth" });}}
-              >
-                Vendor Portal
-              </Link>
+              {userRole === "customer" ? (
+                <Link
+                  to="/customer-dashboard"
+                  className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-[#E69B83] hover:bg-gray-50 rounded-md transition-colors duration-200"
+                  onClick={() => {setIsMenuOpen(false);window.scrollTo({ top: 0, behavior: "smooth" });}}
+                >
+                  Customer Portal
+                </Link>
+              ) : (
+                <Link
+                  to={isLoggedIn && userId ? `/${userId}/vendor-dashboard` : "/vendor-auth"}
+                  className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-[#E69B83] hover:bg-gray-50 rounded-md transition-colors duration-200"
+                  onClick={() => {setIsMenuOpen(false);window.scrollTo({ top: 0, behavior: "smooth" });}}
+                >
+                  Vendor Portal
+                </Link>
+              )}
 
-              {isLoggedIn && userId && (
+              {isLoggedIn && userId && userRole !== "customer" && (
                 <Link
                   to={`/vendor/${userId}/profile`}
                   className="w-full text-left block px-3 py-2 text-base font-medium text-[#E69B83] hover:bg-[#E69B83] hover:text-white rounded-md transition-colors duration-200"

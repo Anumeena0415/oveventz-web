@@ -17,6 +17,7 @@ import "react-toastify/dist/ReactToastify.css";
 import ThankYou from "./components/ThankYou";
 import VendorProfile from "./components/VendorProfile";
 import CustomerDashBoard from "./pages/customer/CustomerDashBoard";
+import CustomerRegisterPage from "./pages/CustomerRegister";
 import { VendorUserForm } from "./components/VendorUserForm";
 import Forgotpassword from "./pages/ForgotPassword";
 import Login from "./components/Login";
@@ -101,6 +102,8 @@ function App() {
         <Route path="/vendor-profile" element={<VendorProfile userId={authUser?.id} />} />
         <Route path="/vendor/:userId/profile" element={<VendorProfile />} />
         <Route path="/customer" element={<CustomerDashBoard />} />
+        <Route path="/customer-dashboard" element={<CustomerDashBoard />} />
+        <Route path="/register/customer" element={<CustomerRegisterPage />} />
         <Route path="/vendor-auth/forgot-password" element={<Forgotpassword />} />
         <Route path="/blog" element={<Blog/>}/> 
         <Route path="/Login" element={<LoginPage/>}/>

@@ -5,6 +5,7 @@ import SearchBar from "../components/SearchBar";
 import GetStarted from "../components/GetStarted";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import Loading from "../components/Loading";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -14,6 +15,7 @@ const Services = () => {
   const [selected, setSelected] = useState("All Services");
   const [sortOrder, setSortOrder] = useState("");
   const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const location = useLocation();
   const deleteTrue = location.state?.deleteTrue; 
@@ -43,7 +45,12 @@ const Services = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
+        setLoading(true);
+        const BASE_URL = 
+          import.meta.env.VITE_BACKEND_URL || 
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+            ? "http://localhost:3000" 
+            : "https://ovevents.onrender.com");
         const { data } = await axios.get(`${BASE_URL}/api/eventplan/getAllServices`);
         console.log("data", data.data);
         
@@ -51,6 +58,8 @@ const Services = () => {
          // adjust based on your backend response
       } catch (error) {
         console.error("Error fetching services:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -58,6 +67,10 @@ const Services = () => {
   }, []);
 
   const Navigate = useNavigate()
+
+  if (loading) {
+    return <Loading message="Loading services..." />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">

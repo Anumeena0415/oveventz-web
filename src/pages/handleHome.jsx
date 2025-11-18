@@ -258,6 +258,7 @@ import React, { useState, useEffect } from 'react';
 import { Upload, Link2, X, Image } from 'lucide-react';
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { ButtonLoading } from '../components/Loading';
 
 const HandleHome = () => {
     const navigate = useNavigate();
@@ -272,6 +273,7 @@ const HandleHome = () => {
   });
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imageMode, setImageMode] = useState('upload');
+  const [submitting, setSubmitting] = useState(false);
 
   // Load edit data when component mounts
   useEffect(() => {
@@ -322,7 +324,10 @@ const HandleHome = () => {
   };
 
   const handleSubmit = async () => {
+    if (submitting) return; // Prevent double submission
+    
   try {
+    setSubmitting(true);
     const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://ovevents.onrender.com";
     
     if (isEditMode && editData._id) {
@@ -391,6 +396,8 @@ const HandleHome = () => {
   } catch (err) {
     console.error("Error posting data:", err);
     alert(err.response?.data?.message || "Failed to save post");
+  } finally {
+    setSubmitting(false);
   }
 };
 
@@ -575,10 +582,10 @@ const HandleHome = () => {
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={!form.title || !form.desc || (!uploadedImage && !form.image)}
-              className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg"
+              disabled={submitting || !form.title || !form.desc || (!uploadedImage && !form.image)}
+              className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg flex items-center justify-center"
             >
-              {isEditMode ? 'Update Post' : 'Submit Post'}
+              {submitting ? <ButtonLoading /> : (isEditMode ? 'Update Post' : 'Submit Post')}
             </button>
           </div>
         </div>

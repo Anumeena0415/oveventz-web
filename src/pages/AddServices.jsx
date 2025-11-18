@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Upload, Link2, X, DollarSign, Star, FileText, Camera } from 'lucide-react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { ButtonLoading } from '../components/Loading';
 
 const CorporateBuffetForm = () => {
   const [form, setForm] = useState({
@@ -40,6 +41,7 @@ const CorporateBuffetForm = () => {
   };
 
   const handleSubmit = async () => {
+    if (loading) return; // Prevent double submission
     setLoading(true);
     
     const formData = {
@@ -334,10 +336,10 @@ const CorporateBuffetForm = () => {
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={!form.title || !form.description || !form.price || !form.rating || !form.category || (!uploadedImage && !form.image) || loading}
-              className="w-full py-5 bg-gradient-to-r from-orange-500 via-orange-600 to-red-500 text-white font-bold text-lg rounded-xl hover:from-orange-600 hover:via-orange-700 hover:to-red-600 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-2xl hover:shadow-orange-500/50 disabled:shadow-none"
+              disabled={loading || !form.title || !form.description || !form.price || !form.rating || !form.category || (!uploadedImage && !form.image)}
+              className="w-full py-5 bg-gradient-to-r from-orange-500 via-orange-600 to-red-500 text-white font-bold text-lg rounded-xl hover:from-orange-600 hover:via-orange-700 hover:to-red-600 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-2xl hover:shadow-orange-500/50 disabled:shadow-none flex items-center justify-center"
             >
-              {loading ? '⏳ Submitting...' : (!form.title || !form.description || !form.price || !form.rating || !form.category || (!uploadedImage && !form.image))
+              {loading ? <ButtonLoading size="lg" /> : (!form.title || !form.description || !form.price || !form.rating || !form.category || (!uploadedImage && !form.image))
                 ? '⚠ Please fill all required fields'
                 : '🎉 Submit Menu Item'}
             </button>

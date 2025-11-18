@@ -235,6 +235,11 @@ const Login = () => {
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
+      } else if (userRole === "customer") {
+        // Customer redirects to customer dashboard
+        navigate("/customer-dashboard");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
       } else {
         // Default redirect
         navigate("/");
@@ -300,15 +305,26 @@ const Login = () => {
         </button>
       </form>
 
-      <p className="mt-3 sm:mt-4 text-center text-gray-600 text-sm sm:text-base hover:text-global-gradient">
-        <button
-          type="button"
-          onClick={() => navigate("/vendor-auth/forgot-password")}
-          className="hover:cursor-pointer hover:text-[#c16a4d]"
-        >
-          Forgot password ?
-        </button>
-      </p>
+      <div className="mt-3 sm:mt-4 space-y-2">
+        <p className="text-center text-gray-600 text-sm sm:text-base">
+          <button
+            type="button"
+            onClick={() => navigate("/vendor-auth/forgot-password")}
+            className="hover:cursor-pointer hover:text-[#c16a4d]"
+          >
+            Forgot password ?
+          </button>
+        </p>
+        <p className="text-center text-gray-600 text-sm sm:text-base">
+          <button
+            type="button"
+            onClick={() => navigate("/register/customer")}
+            className="text-[#E69B83] hover:text-[#c16a4d] font-semibold underline"
+          >
+            Register as a Customer
+          </button>
+        </p>
+      </div>
     </div>
   );
 };
